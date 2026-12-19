@@ -17,20 +17,23 @@ uint32_t lastInputCheckMs = 0;
 uint8_t taskCompletedCount = 0;
 uint8_t selectedTaskIndex = 0;
 
-// TODO: Replace this with the new Button Struct
 const uint8_t BUTTON_COUNT = 3;
-const int8_t BUTTON_PINS[BUTTON_COUNT] = { 6, 5, 4 };
+const uint8_t BUTTON_PINS[BUTTON_COUNT] = { 6, 5, 4 };
 
+// TODO: Place Button Struct into its own folder
 struct Button {
   uint8_t pin;
-  bool activeLow = true;
-  bool allowRepeat = false;
+  bool activeLow;
+  bool allowRepeat;
 
   bool rawState = false;
   bool stableState = false;
   uint32_t lastChangeMs = 0;
   uint32_t pressedAtMs = 0;
   uint32_t lastRepeatMs = 0;
+
+  Button(uint8_t p, bool activeLowMode = true, bool allowRepeatMode = false)
+    : pin(p), activeLow(activeLowMode), allowRepeat(allowRepeatMode) {}
 };
 
 bool readRawPress(const Button& b) {
@@ -65,9 +68,12 @@ bool buttonTriggered(Button& b, uint32_t nowMs) {
   return false;
 }
 
+Button btnUp = {BUTTON_PINS[0], true, true};
+Button btnToggle = {BUTTON_PINS[1], true, false};
+Button btnDown = {BUTTON_PINS[2], true, true};
+
 void initButtons();
 void initOled();
-void handleButtonInputs();
 void updateTaskCompletedCount();
 
 void setup() {
@@ -85,10 +91,24 @@ void setup() {
 void loop() {
   uint32_t nowMs = millis();
 
-  // TODO: Implement button press logic with new Button struct
-  if (nowMs - lastInputCheckMs >= DEBOUNCE_MS) {
-    lastInputCheckMs = nowMs;
-    handleButtonInputs();
+  if (buttonTriggered(btnUp, nowMs)) {
+    playInteractionSound();
+    if (selectedTaskIndex > 0) {
+      selectedTaskIndex--;
+    }
+    needsRedraw = true;
+  } else if (buttonTriggered(btnToggle, nowMs)) {
+    playInteractionSound();
+    taskData.tasks[selectedTaskIndex].toggle();
+    updateTaskCompletedCount();
+    saveTaskDataToEEPROM();
+    needsRedraw = true;
+  } else if (buttonTriggered(btnDown, nowMs)) {
+    playInteractionSound();
+    if (selectedTaskIndex < TASK_COUNT - 1) {
+      selectedTaskIndex++;
+    }
+    needsRedraw = true;
   }
 
   if (isDisplayReady && needsRedraw) {
@@ -109,28 +129,6 @@ void initOled() {
     display.setTextColor(SSD1306_WHITE);
     display.setTextSize(1);
     renderDisplay();
-  }
-}
-
-void handleButtonInputs() {
-  if (digitalRead(BUTTON_PINS[0]) == LOW) {
-    playInteractionSound();
-    if (selectedTaskIndex > 0) {
-      selectedTaskIndex--;
-    }
-    needsRedraw = true;
-  } else if (digitalRead(BUTTON_PINS[1]) == LOW) {
-    playInteractionSound();
-    taskData.tasks[selectedTaskIndex].toggle();
-    updateTaskCompletedCount();
-    saveTaskDataToEEPROM();
-    needsRedraw = true;
-  } else if (digitalRead(BUTTON_PINS[2]) == LOW) {
-    playInteractionSound();
-    if (selectedTaskIndex < TASK_COUNT - 1) {
-      selectedTaskIndex++;
-    }
-    needsRedraw = true;
   }
 }
 
