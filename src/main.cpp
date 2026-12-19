@@ -4,6 +4,7 @@
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
 #include "Config.h"
+#include "Sound.h"
 
 struct Task {
   char title[TITLE_TEXT_LENGTH];
@@ -261,8 +262,4 @@ void drawTextAt(const char* text, uint8_t textSize, uint8_t x, uint8_t y) {
   display.setTextSize(textSize);
   display.setCursor(x, y);
   display.print(text);
-}
-
-void playInteractionSound() {
-  tone(BUZZER_PIN, INTERACTION_HZ, BUZZER_DURATION);
 }
