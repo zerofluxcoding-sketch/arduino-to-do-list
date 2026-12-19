@@ -1,6 +1,6 @@
 #include <Arduino.h>
 #include <EEPROM.h>
-#include "Config.h"
+#include "../Config.h"
 #include "TaskStorage.h"
 
 extern Data taskData;

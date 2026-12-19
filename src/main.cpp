@@ -3,9 +3,9 @@
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
 #include "Config.h"
-#include "TaskStorage.h"
-#include "DisplayUI.h"
-#include "Sound.h"
+#include "TaskStorage/TaskStorage.h"
+#include "DisplayUI/DisplayUI.h"
+#include "Sound/Sound.h"
 
 Adafruit_SSD1306 display(DISPLAY_WIDTH, DISPLAY_HEIGHT, &Wire, DISPLAY_RESET_PIN);
 

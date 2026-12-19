@@ -1,7 +1,7 @@
 #include <Arduino.h>
 #include <Adafruit_SSD1306.h>
-#include "Config.h"
-#include "TaskStorage.h"
+#include "../Config.h"
+#include "../TaskStorage/TaskStorage.h"
 #include "DisplayUI.h"
 
 extern Data taskData;
