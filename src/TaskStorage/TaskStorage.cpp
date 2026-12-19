@@ -1,4 +1,3 @@
-#include <Arduino.h>
 #include <EEPROM.h>
 #include "../Config.h"
 #include "TaskStorage.h"
