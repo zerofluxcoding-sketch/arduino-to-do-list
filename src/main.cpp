@@ -18,7 +18,7 @@ uint8_t taskCompletedCount = 0;
 uint8_t selectedTaskIndex = 0;
 
 const uint8_t BUTTON_COUNT = 3;
-const int8_t BUTTON_PINS[BUTTON_COUNT] = { 4, 3, 2 };
+const int8_t BUTTON_PINS[BUTTON_COUNT] = { 6, 5, 4 };
 
 // Second button
 uint8_t targetBtn = BUTTON_PINS[1]; // Second button aka select
