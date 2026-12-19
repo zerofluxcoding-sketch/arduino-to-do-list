@@ -17,6 +17,52 @@ uint32_t lastInputCheckMs = 0;
 uint8_t taskCompletedCount = 0;
 uint8_t selectedTaskIndex = 0;
 
+const uint8_t BUTTON_COUNT = 3;
+const int8_t BUTTON_PINS[BUTTON_COUNT] = { 4, 3, 2 };
+
+// Second button
+uint8_t targetBtn = BUTTON_PINS[1]; // Second button aka select
+bool activeLow = true;
+bool allowRepeat = false;
+
+bool rawState = false;
+bool stableState = false;
+uint32_t lastChangeMs = 0;
+uint32_t pressedAtMs = 0;
+uint32_t lastRepeatMs = 0;
+
+bool readRawPress() {
+  bool value = digitalRead(targetBtn);
+  return activeLow ? value == LOW : value == HIGH;
+}
+
+bool buttonTriggered(uint32_t nowMs) {
+  bool raw = readRawPress();
+
+  if (raw != rawState) {
+    rawState = raw;
+    lastChangeMs = nowMs;
+  }
+
+  if ((nowMs - lastChangeMs >= DEBOUNCE_MS) && (raw != stableState)) {
+    stableState = raw;
+    if (stableState) {
+      pressedAtMs = nowMs;
+      lastRepeatMs = nowMs;
+      return true;
+    }
+  }
+
+  if (allowRepeat && stableState) {
+    if ((nowMs - pressedAtMs >= HOLD_DELAY_MS) && (nowMs - lastRepeatMs >= REPEAT_INTERVAL_MS)) {
+      lastRepeatMs = nowMs;
+      return true;
+    }
+  }
+
+  return false;
+}
+
 void initButtons();
 void initOled();
 void handleButtonInputs();
@@ -37,9 +83,17 @@ void setup() {
 void loop() {
   uint32_t nowMs = millis();
 
-  if (nowMs - lastInputCheckMs >= INPUT_INTERVAL_MS) {
+  if (nowMs - lastInputCheckMs >= DEBOUNCE_MS) {
     lastInputCheckMs = nowMs;
     handleButtonInputs();
+  }
+
+  if (buttonTriggered(nowMs)) {
+    playInteractionSound();
+    taskData.tasks[selectedTaskIndex].toggle();
+    updateTaskCompletedCount();
+    saveTaskDataToEEPROM();
+    needsRedraw = true;
   }
 
   if (isDisplayReady && needsRedraw) {
@@ -69,12 +123,6 @@ void handleButtonInputs() {
     if (selectedTaskIndex > 0) {
       selectedTaskIndex--;
     }
-    needsRedraw = true;
-  } else if (digitalRead(BUTTON_PINS[1]) == LOW) {
-    playInteractionSound();
-    taskData.tasks[selectedTaskIndex].toggle();
-    updateTaskCompletedCount();
-    saveTaskDataToEEPROM();
     needsRedraw = true;
   } else if (digitalRead(BUTTON_PINS[2]) == LOW) {
     playInteractionSound();

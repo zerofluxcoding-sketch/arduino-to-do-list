@@ -15,16 +15,16 @@ const uint8_t TITLE_BAR_HEIGHT = 16;
 const uint8_t SUMMARY_BAR_WIDTH = 32;
 const uint8_t MARGIN = 4;
 
-const uint8_t BUTTON_COUNT = 3;
-const int8_t BUTTON_PINS[BUTTON_COUNT] = { 4, 3, 2 };
+const uint8_t DEBOUNCE_MS = 25;
+const uint16_t HOLD_DELAY_MS = 225;
+const uint8_t REPEAT_INTERVAL_MS = 250;
 
 const uint32_t WIRE_TIMEOUT_MS = 3000;
-const uint8_t INPUT_INTERVAL_MS = 200;
 
 const uint8_t BUZZER_PIN = 12;
 
 const uint16_t INTERACTION_HZ = 2000;
-const uint8_t BUZZER_DURATION = (INPUT_INTERVAL_MS / 10) * 9;  // 90% of INPUT_INTERVAL_MS
+const uint8_t BUZZER_DURATION = (REPEAT_INTERVAL_MS / 10) * 9;
 
 const uint8_t TITLE_TEXT_LENGTH = 16;
 const uint8_t TASK_COUNT = 10;
