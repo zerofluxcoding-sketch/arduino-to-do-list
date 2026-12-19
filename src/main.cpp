@@ -17,45 +17,47 @@ uint32_t lastInputCheckMs = 0;
 uint8_t taskCompletedCount = 0;
 uint8_t selectedTaskIndex = 0;
 
+// TODO: Replace this with the new Button Struct
 const uint8_t BUTTON_COUNT = 3;
 const int8_t BUTTON_PINS[BUTTON_COUNT] = { 6, 5, 4 };
 
-// Second button
-uint8_t targetBtn = BUTTON_PINS[1]; // Second button aka select
-bool activeLow = true;
-bool allowRepeat = false;
+struct Button {
+  uint8_t pin;
+  bool activeLow = true;
+  bool allowRepeat = false;
 
-bool rawState = false;
-bool stableState = false;
-uint32_t lastChangeMs = 0;
-uint32_t pressedAtMs = 0;
-uint32_t lastRepeatMs = 0;
+  bool rawState = false;
+  bool stableState = false;
+  uint32_t lastChangeMs = 0;
+  uint32_t pressedAtMs = 0;
+  uint32_t lastRepeatMs = 0;
+};
 
-bool readRawPress() {
-  bool value = digitalRead(targetBtn);
-  return activeLow ? value == LOW : value == HIGH;
+bool readRawPress(const Button& b) {
+  bool value = digitalRead(b.pin);
+  return b.activeLow ? value == LOW : value == HIGH;
 }
 
-bool buttonTriggered(uint32_t nowMs) {
-  bool raw = readRawPress();
+bool buttonTriggered(Button& b, uint32_t nowMs) {
+  bool raw = readRawPress(b);
 
-  if (raw != rawState) {
-    rawState = raw;
-    lastChangeMs = nowMs;
+  if (raw != b.rawState) {
+    b.rawState = raw;
+    b.lastChangeMs = nowMs;
   }
 
-  if ((nowMs - lastChangeMs >= DEBOUNCE_MS) && (raw != stableState)) {
-    stableState = raw;
-    if (stableState) {
-      pressedAtMs = nowMs;
-      lastRepeatMs = nowMs;
+  if ((nowMs - b.lastChangeMs >= DEBOUNCE_MS) && (raw != b.stableState)) {
+    b.stableState = raw;
+    if (b.stableState) {
+      b.pressedAtMs = nowMs;
+      b.lastRepeatMs = nowMs;
       return true;
     }
   }
 
-  if (allowRepeat && stableState) {
-    if ((nowMs - pressedAtMs >= HOLD_DELAY_MS) && (nowMs - lastRepeatMs >= REPEAT_INTERVAL_MS)) {
-      lastRepeatMs = nowMs;
+  if (b.allowRepeat && b.stableState) {
+    if ((nowMs - b.pressedAtMs >= HOLD_DELAY_MS) && (nowMs - b.lastRepeatMs >= REPEAT_INTERVAL_MS)) {
+      b.lastRepeatMs = nowMs;
       return true;
     }
   }
@@ -83,17 +85,10 @@ void setup() {
 void loop() {
   uint32_t nowMs = millis();
 
+  // TODO: Implement button press logic with new Button struct
   if (nowMs - lastInputCheckMs >= DEBOUNCE_MS) {
     lastInputCheckMs = nowMs;
     handleButtonInputs();
-  }
-
-  if (buttonTriggered(nowMs)) {
-    playInteractionSound();
-    taskData.tasks[selectedTaskIndex].toggle();
-    updateTaskCompletedCount();
-    saveTaskDataToEEPROM();
-    needsRedraw = true;
   }
 
   if (isDisplayReady && needsRedraw) {
@@ -123,6 +118,12 @@ void handleButtonInputs() {
     if (selectedTaskIndex > 0) {
       selectedTaskIndex--;
     }
+    needsRedraw = true;
+  } else if (digitalRead(BUTTON_PINS[1]) == LOW) {
+    playInteractionSound();
+    taskData.tasks[selectedTaskIndex].toggle();
+    updateTaskCompletedCount();
+    saveTaskDataToEEPROM();
     needsRedraw = true;
   } else if (digitalRead(BUTTON_PINS[2]) == LOW) {
     playInteractionSound();
