@@ -1,20 +1,6 @@
 #pragma once
 #include <Arduino.h>
 
-struct Task {
-  char title[TITLE_TEXT_LENGTH];
-  bool completed;
-
-  void toggle() {
-    completed = !completed;
-  }
-};
-
-struct Data {
-  uint8_t magicKey;
-  Task tasks[TASK_COUNT];
-};
-
 uint8_t getScrollStartIndex();
 void renderDisplay();
 void renderHeader();
